@@ -25,21 +25,39 @@ AWS Lambda expects a function's implementation to be provided as an archive cont
 
 Terraform is not a build tool, so the zip file must be prepared using a separate build process prior to deploying it with Terraform. For a real application we recommend automating your build via a CI system, whose job is to run any necessary build actions (library installation, compilation, etc), produce the deployment zip file as a build artifact, and then upload that artifact into an Amazon S3 bucket from which it will be read for deployment.
 
-For the sake of this tutorial we will perform these build steps manually and build a very simple AWS Lambda function. Start by creating a new directory called example that will be used to create the archive, and place in it a single source file. We will use the JavaScript runtime in this example, so our file is called main.js and will contain the following source code:
-
-_`'use strict'_
-
-_exports.handler = function (event, context, callback) {_
-  _var response = {_
-    _statusCode: 200,_
-    _headers: {_
-      _'Content-Type': 'text/html; charset=utf-8',_
-    _},_
-    _body: '<p>Happy New Year!</p>',_
-  _}_
-  _callback(null, response)_
-_}_
-_`_
+For the sake of this tutorial we will perform these build steps manually and build a very simple AWS Lambda function. Start by creating a new directory called example that will be used to create the archive, and place in it a single source file. We will use the JavaScript runtime in this example, so our file is called **main.js**. 
 
 The above is the simplest possible Lambda function for use with API Gateway, returning a hard-coded "Happy New Year!" response in the object structure that API Gateway expects.
 
+Follow the steps below to zip and upload the file to S3:
+
+1. From your command prompt, change to the directory containing that file.
+2. zip up **main.js** and put the resulting file (example.zip) alongside your current working directory. Change directory back to your original.
+3. Create an S3 bucket.
+4. Copy example.zip on your local computer to the S3 bucket. 
+5. Verify the bucket has the example.zip
+6. Create the Lambda Function. Copy the content from the **lambda.tf** file 
+7. Run **terraform init** which in this case will install the AWS provider. 
+8. Apply the configuration by running **terraform apply**
+9. After the lambda function is created sucessfully, try invoking it using the following aws cli:
+
+`_aws lambda invoke --region=us-east-1 --function-name=ServerlessExample output.txt_`
+
+10. Configure the API Gateway by copying the contents from the **api_gateway.tf** file and place it on the same directly as **lambda.tf**
+11. Create an API Gateway "deployment" in order to activate the configuration and expose the API at a URL that can be used for testing. You don't need to do anything here as the **api_gateway.tf** file already contains this step. This is just for information.
+12. **terraform apply **
+13. After the step above, the new object will be visibile in the API Gateway console. 
+
+**Note: The integration with the Lambda function is not functional yet because API Gateway does not have the necessary access to invoke the function. The next step will address this, making the application fully-functional.**
+
+14. Allow API Gateway to access Lambda. Again, you don't need to so anything here as this is already done for you in **lambda.tf**
+15. **terraform apply**
+16. Finally, load the URL in your browser that was given in the terraform output from the **terraform apply**. Output should be similar to the one below. 
+
+_**Apply complete! Resources: 8 added, 0 changed, 0 destroyed.**_
+
+_**Outputs:**_
+
+_**base_url = "https://y4w3r4g2wg.execute-api.us-east-2.amazonaws.com/test"**_
+
+Happy Terraforming!
